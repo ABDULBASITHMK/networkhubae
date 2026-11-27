@@ -99,6 +99,9 @@ export default async function ProductDetailPage({ params }) {
           <p className="mt-2 text-sm text-slate-600">
             Contact us for discounted pricing, availability and delivery options.
           </p>
+          <p className="mt-3 text-sm font-semibold text-brand-700">
+            Serving customers across the GCC &amp; Africa.
+          </p>
 
           {product.description && (
             <p className="mt-4 leading-relaxed text-slate-600">{product.description}</p>

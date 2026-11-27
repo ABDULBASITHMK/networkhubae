@@ -13,6 +13,7 @@ import { withResolvedProductImages, withResolvedBrandLogos, withResolvedSettings
 import { waLink } from "@/lib/enquiry";
 import ProductCard from "@/components/site/ProductCard";
 import BrandsSection from "@/components/site/BrandsSection";
+import { groupBrands } from "@/lib/brandGroups";
 import { categoryLabel, mergeCategoryCounts } from "@/lib/categoryGroups";
 import { IconCheck, IconArrow, IconShield, IconSpark, IconTruck } from "@/components/site/icons";
 
@@ -65,8 +66,7 @@ export default async function HomePage() {
     .slice(0, 8)
     .map(([name, count]) => ({ name, count }));
 
-  const activeBrands = brands.filter((b) => b.type === "active");
-  const passiveBrands = brands.filter((b) => b.type === "passive");
+  const brandGroups = groupBrands(brands);
   const quoteSample = featured.slice(0, 4);
   const stats = [
     { value: `${totalProducts}`, label: `Product${totalProducts === 1 ? "" : "s"} in stock` },
@@ -220,27 +220,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Active Brands */}
-      {activeBrands.length > 0 && (
-        <div className="border-t border-slate-200 bg-slate-50">
-          <BrandsSection
-            title="Active Brands"
-            subtitle="Powered networking, computing and security equipment."
-            brands={activeBrands}
-            counts={brandCounts}
-          />
+      {brandGroups.length > 0 && <section className="container-page border-t border-slate-200 py-10" aria-label="Brand directory">
+        <div className="eyebrow">Brands we supply</div>
+        <h2 className="text-2xl font-bold text-ink-900 sm:text-3xl">Find your brand by product range.</h2>
+        <p className="mt-3 text-slate-600">Browse brands alphabetically within each range. Serving customers across the GCC &amp; Africa.</p>
+        <nav aria-label="Brand ranges" className="mt-5 flex flex-wrap gap-2">
+          {brandGroups.map((group) => <a key={group.id} href={`#brands-${group.id}`} className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">{group.name}</a>)}
+        </nav>
+        {brands.some((brand) => brand.name === "Generic") && <Link href="/products?brand=Generic" className="mt-4 inline-block text-sm font-semibold text-brand-700 underline underline-offset-4">Browse generic products</Link>}
+      </section>}
+      {brandGroups.map((group, index) => (
+        <div key={group.id} id={`brands-${group.id}`} className={`scroll-mt-24 border-t border-slate-200 ${index % 2 === 0 ? "bg-slate-50" : "bg-white"}`}>
+          <BrandsSection title={group.name} subtitle={group.subtitle} brands={group.brands} counts={brandCounts} />
         </div>
-      )}
-
-      {/* Passive Brands */}
-      {passiveBrands.length > 0 && (
-        <BrandsSection
-          title="Passive Brands"
-          subtitle="Structured cabling and infrastructure essentials."
-          brands={passiveBrands}
-          counts={brandCounts}
-        />
-      )}
+      ))}
 
       {/* Products without a brand assigned yet */}
       {otherProducts.length > 0 && (

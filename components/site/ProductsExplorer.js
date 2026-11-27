@@ -151,7 +151,7 @@ export default function ProductsExplorer({
   const hasUnbranded = products.some((p) => !p.brand);
   const brandOptions = [
     "All",
-    ...brands.map((b) => b.name),
+    ...brands.map((b) => b.name).sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true })),
     ...(hasUnbranded ? [UNBRANDED_VALUE] : []),
   ];
   const brandLabel = (b) => {

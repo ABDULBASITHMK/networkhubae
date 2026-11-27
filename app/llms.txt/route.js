@@ -25,7 +25,7 @@ export async function GET() {
     `> ${settings.description || settings.tagline}`,
     "",
     `${settings.businessName} supplies networking, IT and security equipment to businesses ` +
-      `across the UAE. There is no online checkout — every enquiry is handled directly via ` +
+      `across the GCC & Africa. There is no online checkout — every enquiry is handled directly via ` +
       `WhatsApp${settings.whatsappNumber ? ` (+${settings.whatsappNumber})` : ""} or email` +
       `${settings.email ? ` (${settings.email})` : ""}.`,
     "",
