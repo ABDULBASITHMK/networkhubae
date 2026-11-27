@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getProductById, getRelatedProducts, getSettings } from "@/lib/db";
 import { withResolvedProductImage, withResolvedProductImages } from "@/lib/images";
 import { waLink } from "@/lib/enquiry";
-import { getSiteUrl, parsePriceValue } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/seo";
 import ProductGallery from "@/components/site/ProductGallery";
 import ProductCard from "@/components/site/ProductCard";
 import EmailEnquiryButton from "@/components/site/EmailEnquiryButton";
@@ -43,37 +43,22 @@ export default async function ProductDetailPage({ params }) {
   ]);
   const related = await withResolvedProductImages(relatedRaw);
 
-  const priceValue = parsePriceValue(product.price);
-  const productJsonLd = {
+  const productUrl = `${getSiteUrl()}/products/${product.id}`;
+  const pageJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
+    "@type": "WebPage",
+    "@id": `${productUrl}#webpage`,
+    url: productUrl,
     name: product.name,
     description: product.metaDescription || product.description || product.specs?.join(", ") || undefined,
-    sku: product.sku || undefined,
     image: product.imageUrls?.length ? product.imageUrls : undefined,
-    brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
-    category: product.category || undefined,
-    // Only claim a price/offer when one was actually parseable from the
-    // free-text price field — omitting it here is safer than emitting a
-    // guessed or missing price, which Search Console flags as invalid.
-    ...(priceValue && {
-      offers: {
-        "@type": "Offer",
-        url: `${getSiteUrl()}/products/${product.id}`,
-        priceCurrency: "AED",
-        price: priceValue,
-        availability: product.inStock
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
-      },
-    }),
   };
 
   return (
     <div className="container-page py-10 sm:py-14">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd).replace(/</g, "\\u003c") }}
       />
       <nav className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
         <Link href="/" className="hover:text-brand-700">Home</Link>
@@ -109,8 +94,11 @@ export default async function ProductDetailPage({ params }) {
           </div>
 
           <div className="mt-4 text-2xl font-bold text-ink-900">
-            {product.price || "Contact for price"}
+            Enquiry only
           </div>
+          <p className="mt-2 text-sm text-slate-600">
+            Contact us for discounted pricing, availability and delivery options.
+          </p>
 
           {product.description && (
             <p className="mt-4 leading-relaxed text-slate-600">{product.description}</p>

@@ -58,7 +58,7 @@ export default function ProductCard({ product, settings }) {
         )}
 
         <div className="mt-3 text-sm font-semibold text-ink-900">
-          {product.price || "Contact for price"}
+          Enquiry only
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
