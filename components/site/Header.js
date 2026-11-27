@@ -3,19 +3,62 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { waLink } from "@/lib/enquiry";
+import { categoryLabel } from "@/lib/categoryGroups";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/products", label: "Products" },
+  { href: "/products", label: "Catalogue" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
 
-export default function Header({ settings }) {
+function CatalogueLinks({ groups, onSelect }) {
+  return groups.map((group) => (
+    <section key={group.name}>
+      <h2 className="mb-2 text-sm font-bold text-brand-700">{group.name}</h2>
+      <ul className="space-y-1">
+        {group.categories.map((category) => (
+          <li key={category}>
+            <Link
+              href={`/products?category=${encodeURIComponent(category)}`}
+              onClick={onSelect}
+              className="block rounded-md px-2 py-1.5 text-sm text-ink-800 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-brand-600"
+            >
+              {categoryLabel(category)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ));
+}
+
+export default function Header({ settings, categoryGroups = [] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [catalogueOpen, setCatalogueOpen] = useState(false);
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    if (!catalogueOpen) return;
+    const closeOutside = (event) => {
+      if (!headerRef.current?.contains(event.target)) setCatalogueOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [catalogueOpen]);
+
+  const selectCategory = () => {
+    setCatalogueOpen(false);
+    setOpen(false);
+  };
+  const closeOnEscape = (event) => {
+    if (event.key !== "Escape") return;
+    setCatalogueOpen(false);
+    event.currentTarget.querySelector("button")?.focus();
+  };
 
   // Close the mobile menu whenever the route changes. Adjusting state during
   // render (rather than in an effect) avoids the extra render-then-effect
@@ -24,10 +67,11 @@ export default function Header({ settings }) {
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
     setOpen(false);
+    setCatalogueOpen(false);
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <Image
@@ -40,9 +84,41 @@ export default function Header({ settings }) {
           />
         </Link>
 
-        <nav className="hidden md:flex md:items-center md:gap-1">
+        <nav aria-label="Main navigation" className="hidden md:flex md:items-center md:gap-1">
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
+            if (link.href === "/products") return (
+              <div
+                key={link.href}
+                className="flex h-16 items-center"
+                onPointerEnter={(event) => { if (event.pointerType === "mouse") setCatalogueOpen(true); }}
+                onPointerLeave={(event) => { if (event.pointerType === "mouse") setCatalogueOpen(false); }}
+                onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCatalogueOpen(false); }}
+                onKeyDown={closeOnEscape}
+              >
+                <button
+                  type="button"
+                  aria-expanded={catalogueOpen}
+                  aria-controls="desktop-catalogue"
+                  onClick={() => setCatalogueOpen((value) => !value)}
+                  className={`flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium hover:text-brand-700 ${pathname.startsWith("/products") ? "text-brand-700" : "text-ink-800"}`}
+                >
+                  Catalogue
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m5 7 5 5 5-5" /></svg>
+                </button>
+                <div id="desktop-catalogue" hidden={!catalogueOpen} className="absolute inset-x-4 top-full mx-auto max-w-6xl pt-2">
+                  <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+                    <div className="mb-5 flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                      <p className="font-bold text-ink-900">Browse by category</p>
+                      <Link href="/products" onClick={selectCategory} className="text-sm font-semibold text-brand-700 underline underline-offset-4">View all products</Link>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
+                      <CatalogueLinks groups={categoryGroups} onSelect={selectCategory} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
             return (
               <Link
                 key={link.href}
@@ -72,7 +148,7 @@ export default function Header({ settings }) {
 
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => { setOpen((v) => !v); setCatalogueOpen(false); }}
           aria-label="Toggle menu"
           aria-expanded={open}
           className="inline-flex items-center justify-center rounded-md p-2 text-ink-800 hover:bg-slate-100 md:hidden"
@@ -90,12 +166,24 @@ export default function Header({ settings }) {
       </div>
 
       {open && (
-        <div className="border-t border-slate-200 md:hidden">
-          <nav className="container-page flex flex-col gap-1 py-3">
-            {NAV_LINKS.map((link) => (
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 md:hidden">
+          <nav aria-label="Mobile navigation" className="container-page flex flex-col gap-1 py-3">
+            {NAV_LINKS.map((link) => link.href === "/products" ? (
+              <div key={link.href} onKeyDown={closeOnEscape}>
+                <button type="button" aria-expanded={catalogueOpen} aria-controls="mobile-catalogue" onClick={() => setCatalogueOpen((value) => !value)} className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-base font-medium text-ink-800 hover:bg-slate-50">
+                  Catalogue
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m5 7 5 5 5-5" /></svg>
+                </button>
+                <div id="mobile-catalogue" hidden={!catalogueOpen} className="max-h-[60dvh] overflow-y-auto border-l-2 border-brand-100 px-3 py-3">
+                  <Link href="/products" onClick={selectCategory} className="mb-4 block text-sm font-semibold text-brand-700 underline underline-offset-4">View all products</Link>
+                  <div className="grid gap-5 sm:grid-cols-2"><CatalogueLinks groups={categoryGroups} onSelect={selectCategory} /></div>
+                </div>
+              </div>
+            ) : (
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={selectCategory}
                 className={`rounded-md px-3 py-2.5 text-base font-medium ${
                   pathname === link.href
                     ? "bg-brand-50 text-brand-700"
