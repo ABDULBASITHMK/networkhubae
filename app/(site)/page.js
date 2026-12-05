@@ -15,7 +15,7 @@ import ProductCard from "@/components/site/ProductCard";
 import BrandsSection from "@/components/site/BrandsSection";
 import { groupBrands } from "@/lib/brandGroups";
 import { categoryLabel, mergeCategoryCounts } from "@/lib/categoryGroups";
-import { IconCheck, IconArrow, IconShield, IconSpark, IconTruck } from "@/components/site/icons";
+
 
 // Keyed by display label (categoryLabel()), not the raw category-count
 // key - for a merged category (see lib/categoryGroups.js's MERGES) that
@@ -67,284 +67,54 @@ export default async function HomePage() {
     .map(([name, count]) => ({ name, count }));
 
   const brandGroups = groupBrands(brands);
-  const quoteSample = featured.slice(0, 4);
-  const stats = [
-    { value: `${totalProducts}`, label: `Product${totalProducts === 1 ? "" : "s"} in stock` },
-    { value: `${brands.length}`, label: `Brand${brands.length === 1 ? "" : "s"} stocked` },
-    { value: "Genuine", label: "Manufacturer warranty" },
-    { value: "Same-day", label: "WhatsApp response" },
-  ];
-
+  const spotlight = featured.find(p => p.imageUrls?.[0]);
+  const quickBrands = ["Cisco", "D-Link", "TP-Link", "Ruckus", "Ubiquiti", "Belden", "UGREEN", "APC"].filter(name => brands.some(b => b.name.toLowerCase() === name.toLowerCase()));
   return (
-    <div>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-ink-950 text-white">
-        <div className="absolute inset-0">
-          <Image
-            src={settings.heroImageUrl || "/images/hero-networking.jpg"}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-right opacity-100"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-900/45 to-brand-900/15" />
-          <div className="absolute inset-0 bg-grid opacity-15" />
-        </div>
-
-        <div className="container-page relative pb-24 pt-20 lg:pb-32 lg:pt-28">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium backdrop-blur">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                {settings.tagline}
-              </div>
-              <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
-                Networking, IT &amp; Security equipment —
-                <span className="bg-gradient-to-r from-brand-300 to-brand-500 bg-clip-text text-transparent"> sourced, stocked, delivered.</span>
-              </h1>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/75">
-                Browse the catalog and enquire directly by WhatsApp or email. No account, no
-                checkout hassle — just tell us what you need and we&apos;ll quote you fast.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a
-                  href={waLink(settings)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-whatsapp shadow-lg shadow-emerald-500/30"
-                >
-                  Chat on WhatsApp
-                </a>
-                <Link
-                  href="/products"
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/15"
-                >
-                  Browse Catalog
-                  <IconArrow className="h-4 w-4" />
-                </Link>
-              </div>
-              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/70">
-                <div className="flex items-center gap-2"><IconCheck className="h-4 w-4 text-emerald-400" /> Genuine products</div>
-                <div className="flex items-center gap-2"><IconCheck className="h-4 w-4 text-emerald-400" /> No account or checkout</div>
-                <div className="flex items-center gap-2"><IconCheck className="h-4 w-4 text-emerald-400" /> Same-day quotes</div>
-              </div>
-            </div>
-
-            {quoteSample.length > 0 && (
-              <div className="hidden lg:col-span-5 lg:block">
-                <div className="relative">
-                  <div className="absolute -inset-6 rounded-3xl bg-gradient-to-br from-brand-500/20 to-purple-500/20 blur-2xl" />
-                  <div className="relative rounded-2xl border border-white/15 bg-white/5 p-6 shadow-2xl backdrop-blur-xl">
-                    <div className="mb-4 flex items-center gap-2">
-                      <div className="h-2.5 w-2.5 rounded-full bg-red-400" />
-                      <div className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                      <div className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                      <div className="ml-auto font-mono text-xs text-white/50">enquiry.txt</div>
-                    </div>
-                    <div className="space-y-3 text-sm font-mono">
-                      {quoteSample.map((p) => (
-                        <div key={p.id} className="flex justify-between gap-3 text-white/80">
-                          <span className="truncate">{p.name}</span>
-                          <span className={p.inStock ? "shrink-0 text-emerald-400" : "shrink-0 text-white/40"}>
-                            {p.inStock ? "✓ in stock" : "on order"}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                    <a
-                      href={waLink(settings)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-whatsapp mt-5 w-full text-sm"
-                    >
-                      Enquire on WhatsApp
-                    </a>
-                  </div>
-                </div>
-              </div>
-            )}
+    <div className="com-home">
+      <section className="nh-hero">
+        <div className="container-page nh-hero-grid">
+          <div className="nh-hero-copy">
+            <p className="nh-kicker">NETWORX HUB TECHNOLOGIES LLC</p>
+            <h1>Build your next<br />connection<span> with confidence.</span></h1>
+            <p className="nh-intro">Networking, structured cabling, storage and IT essentials. Find the right products for your next project, all in one place.</p>
+            <form action="/products" method="get" role="search" aria-label="Find a product" className="nh-search">
+              <label htmlFor="home-product-query" className="sr-only">Product name, model or SKU</label>
+              <input id="home-product-query" name="q" type="search" placeholder="Search a product, model or SKU" />
+              <button type="submit">Search</button>
+            </form>
+            <div className="nh-hero-actions"><a className="btn-primary" href="#featured">Explore products</a><a className="nh-text-link" href={waLink(settings)} target="_blank" rel="noopener noreferrer">Ask us on WhatsApp</a></div>
+            <div className="nh-hero-foot"><span><strong>{totalProducts.toLocaleString("en")}</strong> catalogue products</span><span><strong>{brands.length}</strong> brands to explore</span><span>Dubai · GCC · Africa</span></div>
           </div>
-
-          <div className="mt-16 grid grid-cols-2 gap-4 lg:mt-20 lg:grid-cols-4 lg:gap-6">
-            {stats.map((s) => (
-              <div key={s.label} className="rounded-xl border border-white/10 bg-white/5 px-5 py-4 backdrop-blur">
-                <div className="bg-gradient-to-r from-white to-brand-200 bg-clip-text text-2xl font-bold text-transparent lg:text-3xl">
-                  {s.value}
-                </div>
-                <div className="mt-1 text-xs text-white/60 lg:text-sm">{s.label}</div>
-              </div>
-            ))}
+          <div className="nh-spotlight">
+            <div className="nh-spotlight-heading"><span>PRODUCT SPOTLIGHT</span><span>Selected for your next project</span></div>
+            {spotlight ? <a className="nh-spotlight-product" href={"/products/"+spotlight.id}>
+              <div className="nh-product-stage"><Image src={spotlight.imageUrls[0]} alt={spotlight.name} width={720} height={540} priority sizes="(max-width: 900px) 90vw, 45vw" className="nh-spotlight-image" /></div>
+              <div className="nh-spotlight-description"><span>{spotlight.brand || spotlight.category}</span><h2>{spotlight.name}</h2><p>View product details</p></div>
+            </a> : <a className="nh-spotlight-product" href="/products"><div className="nh-product-stage"><Image src={settings.heroImageUrl || "/images/hero-networking.jpg"} alt="Network infrastructure equipment" width={720} height={540} priority className="nh-spotlight-image" /></div><div className="nh-spotlight-description"><h2>Explore the full catalogue</h2><p>Find your next connection</p></div></a>}
           </div>
         </div>
       </section>
+      <section className="nh-brand-strip" aria-label="Explore brands"><div className="container-page"><span>FIND YOUR BRAND</span><div>{quickBrands.map(name=><a key={name} href={"/products?brand="+encodeURIComponent(brands.find(b=>b.name.toLowerCase()===name.toLowerCase()).name)}>{name}</a>)}<a href="#brand-directory">All brands</a></div></div></section>
 
-      {/* Categories */}
-      <section className="container-page py-14 sm:py-20">
-        <div className="flex items-end justify-between">
-          <div>
-            <div className="eyebrow">Shop by Category</div>
-            <h2 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
-              Everything we stock, organised for quick browsing.
-            </h2>
-          </div>
-          <Link href="/products" className="hidden text-sm font-semibold text-brand-700 hover:text-brand-600 sm:block">
-            View all &rarr;
-          </Link>
-        </div>
-
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {topCategories.map(({ name, count }) => (
-            <Link
-              key={name}
-              href={`/products?category=${encodeURIComponent(name)}`}
-              className="group card relative flex aspect-[4/3] flex-col justify-end overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-500/10"
-            >
-              <Image
-                src={CATEGORY_IMAGES[categoryLabel(name)] || "/images/placeholders/accessory.svg"}
-                alt={categoryLabel(name)}
-                fill
-                sizes="(min-width: 1024px) 25vw, 50vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink-900/85 via-ink-900/10 to-transparent" />
-              <div className="relative flex items-end justify-between gap-2">
-                <div>
-                  <h3 className="text-base font-semibold text-white">{categoryLabel(name)}</h3>
-                  <p className="text-xs text-slate-300">{count} product{count === 1 ? "" : "s"}</p>
-                </div>
-                <IconArrow className="h-4 w-4 shrink-0 text-white/50 transition group-hover:translate-x-1 group-hover:text-white" />
-              </div>
-            </Link>
-          ))}
-        </div>
+      <section id="categories" className="container-page nh-section">
+        <div className="nh-section-heading"><div><p className="nh-kicker">START WITH YOUR REQUIREMENT</p><h2>One project. Every connection.</h2></div><a href="/products" className="nh-text-link">Browse the full catalogue</a></div>
+        <div className="nh-category-grid">{topCategories.map(({name,count})=><a key={name} href={"/products?category="+encodeURIComponent(name)} className="nh-category-card"><div className="nh-category-image"><Image src={CATEGORY_IMAGES[categoryLabel(name)] || "/images/placeholders/accessory.svg"} alt={categoryLabel(name)} fill sizes="(max-width:600px) 45vw, 23vw" className="object-contain" /></div><div><h3>{categoryLabel(name)}</h3><p>{count} products</p></div></a>)}</div>
       </section>
 
-      {brandGroups.length > 0 && <section className="container-page border-t border-slate-200 py-10" aria-label="Brand directory">
-        <div className="eyebrow">Brands we supply</div>
-        <h2 className="text-2xl font-bold text-ink-900 sm:text-3xl">Find your brand by product range.</h2>
-        <p className="mt-3 text-slate-600">Browse brands alphabetically within each range. Serving customers across the GCC &amp; Africa.</p>
-        <nav aria-label="Brand ranges" className="mt-5 flex flex-wrap gap-2">
-          {brandGroups.map((group) => <a key={group.id} href={`#brands-${group.id}`} className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">{group.name}</a>)}
-        </nav>
-        {brands.some((brand) => brand.name === "Generic") && <Link href="/products?brand=Generic" className="mt-4 inline-block text-sm font-semibold text-brand-700 underline underline-offset-4">Browse generic products</Link>}
-      </section>}
-      {brandGroups.map((group, index) => (
-        <div key={group.id} id={`brands-${group.id}`} className={`scroll-mt-24 border-t border-slate-200 ${index % 2 === 0 ? "bg-slate-50" : "bg-white"}`}>
-          <BrandsSection title={group.name} subtitle={group.subtitle} brands={group.brands} counts={brandCounts} />
-        </div>
-      ))}
+      {featured.length > 0 && <section id="featured" className="nh-featured"><div className="container-page nh-section">
+        <div className="nh-section-heading"><div><p className="nh-kicker">DISCOVER THE DETAILS</p><h2>Featured products</h2><p>Explore specifications. Compare options. Find what fits.</p></div><a href="/products" className="nh-text-link">All products</a></div>
+        <div className="nh-product-grid">{featured.map(p=><ProductCard key={p.id} product={p} settings={settings} />)}</div>
+      </div></section>}
 
-      {/* Products without a brand assigned yet */}
-      {otherProducts.length > 0 && (
-        <div className="border-t border-slate-200">
-          <section className="container-page py-14 sm:py-20">
-            <div className="flex items-end justify-between">
-              <div>
-                <div className="eyebrow">Other Products</div>
-                <h2 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
-                  Everything else in the catalog.
-                </h2>
-              </div>
-              <Link href="/products" className="hidden text-sm font-semibold text-brand-700 hover:text-brand-600 sm:block">
-                View all &rarr;
-              </Link>
-            </div>
-
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-              {otherProducts.map((p) => (
-                <ProductCard key={p.id} product={p} settings={settings} />
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* Featured products */}
-      <section className="border-t border-slate-200 bg-slate-50 py-14 sm:py-20">
-        <div className="container-page">
-          <div className="flex items-end justify-between">
-            <div>
-              <div className="eyebrow">Featured Products</div>
-              <h2 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
-                A quick look — see the full catalog for everything we carry.
-              </h2>
-            </div>
-            <Link href="/products" className="hidden text-sm font-semibold text-brand-700 hover:text-brand-600 sm:block">
-              View all &rarr;
-            </Link>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} settings={settings} />
-            ))}
-          </div>
-
-          <div className="mt-8 text-center sm:hidden">
-            <Link href="/products" className="btn-secondary">View all products</Link>
-          </div>
-        </div>
+      <section className="container-page nh-section">
+        <div className="nh-help-panel"><div><p className="nh-kicker">YOUR TRUSTED IT PROCUREMENT PARTNER</p><h2>Have a model in mind?<br />Let’s find the right fit.</h2><p>Share a part number, product list or specification with our team. We’ll help you identify the equipment you need.</p></div><div className="nh-help-actions"><a className="btn-whatsapp" href={waLink(settings)} target="_blank" rel="noopener noreferrer">Talk to our team</a><a className="btn-secondary" href="/contact">Send a product enquiry</a></div></div>
       </section>
 
-      {/* Why us */}
-      <section id="why-us" className="border-t border-slate-200 bg-white py-14 sm:py-20">
-        <div className="container-page">
-          <div className="eyebrow">Why {settings.businessName}</div>
-          <h2 className="max-w-2xl text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
-            A supplier built around the way you actually buy.
-          </h2>
-          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
-            {[
-              { icon: <IconShield className="h-6 w-6" />, title: "Genuine Products", desc: "Sourced from trusted brands and distributors." },
-              { icon: <IconSpark className="h-6 w-6" />, title: "Fast Response", desc: "Enquiries answered on WhatsApp the same day." },
-              { icon: <IconTruck className="h-6 w-6" />, title: "Bulk & Retail", desc: "Pricing available for single units and bulk orders." },
-            ].map((item) => (
-              <div key={item.title} className="flex gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-500/25">
-                  {item.icon}
-                </div>
-                <div>
-                  <h3 className="text-base font-semibold text-ink-900">{item.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{item.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA banner */}
-      <section id="contact" className="container-page pb-16 sm:pb-24">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 px-8 py-12 text-center text-white sm:px-16 sm:py-16">
-          <div className="absolute inset-0 bg-grid opacity-20" />
-          <div className="relative">
-            <h2 className="text-2xl font-bold sm:text-3xl">
-              Looking for a specific product?
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-white/85">
-              Message us on WhatsApp with what you need and we&apos;ll get back to you with pricing
-              and availability.
-            </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <a href={waLink(settings)} target="_blank" rel="noopener noreferrer" className="btn-whatsapp">
-                Chat on WhatsApp
-              </a>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
-              >
-                Contact Us
-              </Link>
-            </div>
-            <div className="mx-auto mt-10 grid max-w-2xl gap-4 text-sm sm:grid-cols-3">
-              <div className="flex items-center justify-center gap-2 text-white/85"><IconCheck className="h-4 w-4" /> No account required</div>
-              <div className="flex items-center justify-center gap-2 text-white/85"><IconCheck className="h-4 w-4" /> Same-day response</div>
-              <div className="flex items-center justify-center gap-2 text-white/85"><IconCheck className="h-4 w-4" /> Bulk pricing available</div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <section id="brand-directory" className="nh-directory"><div className="container-page nh-section">
+        <div className="nh-section-heading"><div><p className="nh-kicker">EXPLORE OUR RANGE</p><h2>Your brands. Organised.</h2><p>Open a range to find brands and their product catalogues.</p></div></div>
+        {brandGroups.map(group=><details key={group.id} className="nh-brand-group"><summary>{group.name}<span>{group.brands.length} brands</span></summary><BrandsSection title={group.name} subtitle={group.subtitle} brands={group.brands} counts={brandCounts} /></details>)}
+      </div></section>
+      {otherProducts.length > 0 && <section className="container-page nh-section"><div className="nh-section-heading"><div><p className="nh-kicker">MORE TO EXPLORE</p><h2>Everyday project essentials</h2></div><a className="nh-text-link" href="/products">Explore more</a></div><div className="nh-product-grid">{otherProducts.map(p=><ProductCard key={p.id} product={p} settings={settings} />)}</div></section>}
     </div>
   );
 }
