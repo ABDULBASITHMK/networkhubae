@@ -50,6 +50,11 @@ export default function Header({ settings, categoryGroups = [] }) {
   const [open, setOpen] = useState(false);
   const [catalogueOpen, setCatalogueOpen] = useState(false);
   const headerRef = useRef(null);
+  const [currentPageUrl, setCurrentPageUrl] = useState("https://www.networxhub.com/");
+  useEffect(() => {
+    setCurrentPageUrl("https://www.networxhub.com" + window.location.pathname + window.location.search);
+  }, [pathname]);
+  const frenchTranslationUrl = "https://translate.google.com/translate?sl=en&tl=fr&hl=fr&u=" + encodeURIComponent(currentPageUrl);
 
   useEffect(() => {
     if (!catalogueOpen) return;
@@ -82,6 +87,15 @@ export default function Header({ settings, categoryGroups = [] }) {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <div className="border-b border-slate-100 bg-slate-50">
+        <nav aria-label="Website language" className="container-page flex min-h-9 flex-wrap items-center justify-end gap-3 py-1 text-sm">
+          <span className="text-slate-600">Language / Langue</span>
+          <a href={currentPageUrl} lang="en" className="font-semibold text-brand-700 underline underline-offset-4">English</a>
+          <span aria-hidden="true" className="text-slate-300">|</span>
+          <a href={frenchTranslationUrl} lang="fr" target="_blank" rel="noopener noreferrer" title="Traduction automatique avec Google Translate · opens in a new tab" className="font-semibold text-brand-700 underline underline-offset-4">Français</a>
+          <span className="text-slate-500">Google Translate</span>
+        </nav>
+      </div>
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <Image
