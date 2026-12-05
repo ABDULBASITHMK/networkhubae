@@ -54,6 +54,32 @@ export default function Header({ settings, categoryGroups = [] }) {
   useEffect(() => {
     setCurrentPageUrl("https://www.networxhub.com" + window.location.pathname + window.location.search);
   }, [pathname]);
+  // Google website translation proxies cannot reliably follow Next.js RSC
+  // transitions. Navigate public links through full translated documents.
+  useEffect(() => {
+    if (!window.location.hostname.endsWith(".translate.goog")) return;
+    const translatedUrl = (value) => {
+      const url = new URL(value, window.location.href);
+      if (!["www.networxhub.com", "networxhub.com", window.location.hostname].includes(url.hostname)) return null;
+      if (/^\/(api|admin-networkhub)(\/|$)/.test(url.pathname)) return null;
+      ["_x_tr_sl", "_x_tr_tl", "_x_tr_hl", "_x_tr_pto", "_x_tr_hist"].forEach(key => url.searchParams.delete(key));
+      const original = "https://www.networxhub.com" + url.pathname + url.search + url.hash;
+      return "https://translate.google.com/translate?sl=en&tl=fr&hl=fr&u=" + encodeURIComponent(original);
+    };
+    const navigate = (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest?.("a[href]");
+      if (!link || link.closest('[aria-label="Website language"]') || link.getAttribute("href")?.startsWith("#") || link.hasAttribute("download") || link.target === "_blank") return;
+      const destination = translatedUrl(link.href);
+      if (!destination) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.location.assign(destination);
+    };
+    document.addEventListener("click", navigate, true);
+    return () => document.removeEventListener("click", navigate, true);
+  }, []);
+
   const frenchTranslationUrl = "https://translate.google.com/translate?sl=en&tl=fr&hl=fr&u=" + encodeURIComponent(currentPageUrl);
 
   useEffect(() => {
