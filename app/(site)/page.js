@@ -89,7 +89,7 @@ export default async function HomePage() {
         <div className="container-page nh-hero-grid">
           <div className="nh-hero-copy">
             <p className="nh-kicker">NETWORX HUB TECHNOLOGIES LLC</p>
-            <h1>Build your next<br />connection<span> with confidence.</span></h1>
+            <h1>YOUR TRUSTED<span> IT PROCUREMENT PARTNER</span></h1>
             <p className="nh-intro">Networking, structured cabling, storage and IT essentials. Find the right products for your next project, all in one place.</p>
             <form action="/products" method="get" role="search" aria-label="Find a product" className="nh-search">
               <label htmlFor="home-product-query" className="sr-only">Product name, model or SKU</label>
