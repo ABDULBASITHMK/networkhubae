@@ -125,7 +125,7 @@ export default async function HomePage() {
       </section>
 
       <section id="brand-directory" className="nh-directory"><div className="container-page nh-section">
-        <div className="nh-section-heading"><div><p className="nh-kicker">EXPLORE OUR RANGE</p><h2>Your brands. Organised.</h2><p>Open a range to find brands and their product catalogues.</p></div></div>
+        <div className="nh-section-heading"><div><p className="nh-kicker">EXPLORE OUR RANGE</p><h2>Brands We Supply</h2><p>Explore networking, cabling, storage, power and security brands.</p></div></div>
         {brandGroups.map(group=><details key={group.id} className="nh-brand-group"><summary>{group.name}<span>{group.brands.length} brands</span></summary><BrandsSection title={group.name} subtitle={group.subtitle} brands={group.brands} counts={brandCounts} /></details>)}
       </div></section>
       {otherProducts.length > 0 && <section className="container-page nh-section"><div className="nh-section-heading"><div><p className="nh-kicker">MORE TO EXPLORE</p><h2>Everyday project essentials</h2></div><a className="nh-text-link" href="/products">Explore more</a></div><div className="nh-product-grid">{otherProducts.map(p=><ProductCard key={p.id} product={p} settings={settings} />)}</div></section>}
