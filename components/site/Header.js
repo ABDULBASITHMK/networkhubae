@@ -50,7 +50,7 @@ export default function Header({ settings, categoryGroups = [] }) {
   const [open, setOpen] = useState(false);
   const [catalogueOpen, setCatalogueOpen] = useState(false);
   const headerRef = useRef(null);
-  const [currentPageUrl, setCurrentPageUrl] = useState("https://www.networxhub.com/");
+  const [currentPageUrl, setCurrentPageUrl] = useState("https://www.networxhub.com" + pathname);
   useEffect(() => {
     setCurrentPageUrl("https://www.networxhub.com" + window.location.pathname + window.location.search);
   }, [pathname]);
@@ -92,7 +92,7 @@ export default function Header({ settings, categoryGroups = [] }) {
           <span className="text-slate-600">Language / Langue</span>
           <a href={currentPageUrl} lang="en" className="font-semibold text-brand-700 underline underline-offset-4">English</a>
           <span aria-hidden="true" className="text-slate-300">|</span>
-          <a href={frenchTranslationUrl} lang="fr" target="_blank" rel="noopener noreferrer" title="Traduction automatique avec Google Translate · opens in a new tab" className="font-semibold text-brand-700 underline underline-offset-4">Français</a>
+          <a href={frenchTranslationUrl} onClick={(event) => { event.currentTarget.href = "https://translate.google.com/translate?sl=en&tl=fr&hl=fr&u=" + encodeURIComponent("https://www.networxhub.com" + window.location.pathname + window.location.search); }} lang="fr" target="_blank" rel="noopener noreferrer" title="Traduction automatique avec Google Translate · opens in a new tab" className="font-semibold text-brand-700 underline underline-offset-4">Français</a>
           <span className="text-slate-500">Google Translate</span>
         </nav>
       </div>
