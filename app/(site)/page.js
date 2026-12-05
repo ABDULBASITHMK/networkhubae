@@ -14,7 +14,7 @@ import { waLink } from "@/lib/enquiry";
 import ProductCard from "@/components/site/ProductCard";
 import BrandsSection from "@/components/site/BrandsSection";
 import { groupBrands } from "@/lib/brandGroups";
-import { categoryLabel, mergeCategoryCounts } from "@/lib/categoryGroups";
+import { categoryLabel, homeCategoryGroups } from "@/lib/categoryGroups";
 
 
 // Keyed by display label (categoryLabel()), not the raw category-count
@@ -22,6 +22,15 @@ import { categoryLabel, mergeCategoryCounts } from "@/lib/categoryGroups";
 // raw key is the comma-joined member list, not something worth matching
 // against here.
 const CATEGORY_IMAGES = {
+  "Network Switches & Routing": "/images/placeholders/networking.svg",
+  "Wireless & Wi-Fi": "/images/placeholders/access-points.jpg",
+  "Copper Structured Cabling": "/images/placeholders/copper-fiber-cabling.jpg",
+  "Fibre Optic Cabling": "/images/placeholders/copper-fiber-cabling.jpg",
+  "Server Racks & Accessories": "/images/placeholders/floor-server-racks.jpg",
+  "NAS & Data Storage": "/images/placeholders/nas-enclosures.jpg",
+  "Computers & Peripherals": "/images/placeholders/laptop.svg",
+  "CCTV & Video Surveillance": "/images/placeholders/cctv.svg",
+
   Networking: "/images/placeholders/networking.svg",
   "Laptops & Computers": "/images/placeholders/laptop.svg",
   "Surveillance & Security": "/images/placeholders/cctv.svg",
@@ -61,10 +70,7 @@ export default async function HomePage() {
 
   // Show the largest categories as homepage tiles; the header catalogue
   // menu provides access to the full category list.
-  const topCategories = [...mergeCategoryCounts(categoryCounts).entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 8)
-    .map(([name, count]) => ({ name, count }));
+  const topCategories = homeCategoryGroups(categoryCounts);
 
   const brandGroups = groupBrands(brands);
   const spotlight = featured.find(p => p.imageUrls?.[0]);
@@ -98,7 +104,7 @@ export default async function HomePage() {
 
       <section id="categories" className="container-page nh-section">
         <div className="nh-section-heading"><div><p className="nh-kicker">START WITH YOUR REQUIREMENT</p><h2>One project. Every connection.</h2></div><a href="/products" className="nh-text-link">Browse the full catalogue</a></div>
-        <div className="nh-category-grid">{topCategories.map(({name,count})=><a key={name} href={"/products?category="+encodeURIComponent(name)} className="nh-category-card"><div className="nh-category-image"><Image src={CATEGORY_IMAGES[categoryLabel(name)] || "/images/placeholders/accessory.svg"} alt={categoryLabel(name)} fill sizes="(max-width:600px) 45vw, 23vw" className="object-contain" /></div><div><h3>{categoryLabel(name)}</h3><p>{count} products</p></div></a>)}</div>
+        <div className="nh-category-grid">{topCategories.map(({name,label,count})=><a key={name} href={"/products?category="+encodeURIComponent(name)} className="nh-category-card"><div className="nh-category-image"><Image src={CATEGORY_IMAGES[label] || CATEGORY_IMAGES[categoryLabel(name)] || "/images/placeholders/accessory.svg"} alt={label} fill sizes="(max-width:600px) 45vw, 23vw" className="object-contain" /></div><div><h3>{label}</h3><p>{count} products</p></div></a>)}</div>
       </section>
 
       {featured.length > 0 && <section id="featured" className="nh-featured"><div className="container-page nh-section">
