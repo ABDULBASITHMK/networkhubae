@@ -14,6 +14,16 @@ const NAV_LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
+function CatalogueSearch({ id, onSelect }) {
+  return <form action="/products" method="get" role="search" aria-label="Search catalogue" onSubmit={onSelect} className="mb-5 border-b border-slate-100 pb-4">
+    <label htmlFor={id} className="mb-2 block text-sm font-semibold text-ink-900">Search products</label>
+    <div className="flex gap-2">
+      <input id={id} name="q" type="search" placeholder="Product name, model or SKU" className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-ink-900 focus-visible:outline-2 focus-visible:outline-brand-600" />
+      <button type="submit" className="rounded-md bg-brand-700 px-4 py-2 text-sm font-semibold text-white">Search</button>
+    </div>
+  </form>;
+}
+
 function CatalogueLinks({ groups, onSelect }) {
   return groups.map((group) => (
     <section key={group.name}>
@@ -104,13 +114,13 @@ export default function Header({ settings, categoryGroups = [] }) {
                   className={`flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium hover:text-brand-700 ${pathname.startsWith("/products") ? "text-brand-700" : "text-ink-800"}`}
                 >
                   Catalogue
-                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m5 7 5 5 5-5" /></svg>
                 </button>
                 <div id="desktop-catalogue" hidden={!catalogueOpen} className="absolute inset-x-4 top-full mx-auto max-w-6xl pt-2">
                   <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+                    <CatalogueSearch id="desktop-product-search" onSelect={selectCategory} />
                     <div className="mb-5 flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
                       <p className="font-bold text-ink-900">Browse by category</p>
-                      <Link href="/products" onClick={selectCategory} className="text-sm font-semibold text-brand-700 underline underline-offset-4">View all products</Link>
+                      <Link href="/products" onClick={selectCategory} className="text-sm font-semibold text-brand-700 underline underline-offset-4">Product search &amp; all products</Link>
                     </div>
                     <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
                       <CatalogueLinks groups={categoryGroups} onSelect={selectCategory} />
@@ -172,10 +182,10 @@ export default function Header({ settings, categoryGroups = [] }) {
               <div key={link.href} onKeyDown={closeOnEscape}>
                 <button type="button" aria-expanded={catalogueOpen} aria-controls="mobile-catalogue" onClick={() => setCatalogueOpen((value) => !value)} className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-base font-medium text-ink-800 hover:bg-slate-50">
                   Catalogue
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m5 7 5 5 5-5" /></svg>
                 </button>
                 <div id="mobile-catalogue" hidden={!catalogueOpen} className="max-h-[60dvh] overflow-y-auto border-l-2 border-brand-100 px-3 py-3">
-                  <Link href="/products" onClick={selectCategory} className="mb-4 block text-sm font-semibold text-brand-700 underline underline-offset-4">View all products</Link>
+                  <CatalogueSearch id="mobile-product-search" onSelect={selectCategory} />
+                  <Link href="/products" onClick={selectCategory} className="mb-4 block text-sm font-semibold text-brand-700 underline underline-offset-4">Product search &amp; all products</Link>
                   <div className="grid gap-5 sm:grid-cols-2"><CatalogueLinks groups={categoryGroups} onSelect={selectCategory} /></div>
                 </div>
               </div>
