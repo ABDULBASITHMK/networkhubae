@@ -111,6 +111,12 @@ export default function ProductsExplorer({
   // page navigation pushes a new entry, since users expect Back to step
   // through pages they've viewed.
   function updateFilters(updates) {
+    if (window.location.hostname.endsWith(".translate.goog")) {
+      const original = new URL(buildUrl({ ...updates, page: undefined }), "https://www.networxhub.com");
+      ["_x_tr_sl", "_x_tr_tl", "_x_tr_hl", "_x_tr_pto", "_x_tr_hist"].forEach(key => original.searchParams.delete(key));
+      window.location.assign("https://translate.google.com/translate?sl=en&tl=fr&hl=fr&u=" + encodeURIComponent(original.href));
+      return;
+    }
     startTransition(() => {
       router.replace(buildUrl({ ...updates, page: undefined }), { scroll: false });
     });
