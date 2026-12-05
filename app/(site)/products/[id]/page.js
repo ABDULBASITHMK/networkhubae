@@ -22,6 +22,7 @@ export async function generateMetadata({ params }) {
     title,
     description,
     alternates: { canonical: `${getSiteUrl()}/products/${id}` },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
     openGraph: {
       title,
       description,
@@ -44,21 +45,38 @@ export default async function ProductDetailPage({ params }) {
   const related = await withResolvedProductImages(relatedRaw);
 
   const productUrl = `${getSiteUrl()}/products/${product.id}`;
+  // Enquiry-only pages have no public offer or reviews. Describe the page
+  // without requesting Product rich results using incomplete or invented data.
+  const breadcrumbId = `${productUrl}#breadcrumb`;
   const pageJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "@id": `${productUrl}#webpage`,
     url: productUrl,
+    breadcrumb: { "@id": breadcrumbId },
+    inLanguage: "en",
     name: product.name,
     description: product.metaDescription || product.description || product.specs?.join(", ") || undefined,
     image: product.imageUrls?.length ? product.imageUrls : undefined,
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": breadcrumbId,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: getSiteUrl() },
+      { "@type": "ListItem", position: 2, name: "Products", item: `${getSiteUrl()}/products` },
+      ...(product.category ? [{ "@type": "ListItem", position: 3, name: product.category, item: `${getSiteUrl()}/products?category=${encodeURIComponent(product.category)}` }] : []),
+      { "@type": "ListItem", position: product.category ? 4 : 3, name: product.name, item: productUrl },
+    ],
   };
 
   return (
     <div className="container-page py-10 sm:py-14">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([pageJsonLd, breadcrumbJsonLd]).replace(/</g, "\\u003c") }}
       />
       <nav className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
         <Link href="/" className="hover:text-brand-700">Home</Link>
