@@ -22,6 +22,14 @@ import { categoryLabel, homeCategoryGroups } from "@/lib/categoryGroups";
 // raw key is the comma-joined member list, not something worth matching
 // against here.
 const CATEGORY_IMAGES = {
+  "Networking & Wi-Fi": "/images/placeholders/access-points.jpg",
+  "Copper Cabling": "/images/placeholders/copper-fiber-cabling.jpg",
+  "Fibre Optics": "/images/placeholders/copper-fiber-cabling.jpg",
+  "Racks & Power": "/images/placeholders/floor-server-racks.jpg",
+  "Computers & Storage": "/images/placeholders/nas-enclosures.jpg",
+  "Security Systems": "/images/placeholders/cctv.svg",
+  "IP Phones & Video": "/images/placeholders/accessory.svg",
+  "Tools & Accessories": "/images/placeholders/accessory.svg",
   "Network Switches & Routing": "/images/placeholders/networking.svg",
   "Wireless & Wi-Fi": "/images/placeholders/access-points.jpg",
   "Copper Structured Cabling": "/images/placeholders/copper-fiber-cabling.jpg",
