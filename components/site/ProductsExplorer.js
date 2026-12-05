@@ -202,7 +202,7 @@ export default function ProductsExplorer({
               type="search"
               value={query}
               onChange={(e) => handleQueryChange(e.target.value)}
-              placeholder="Search products..."
+              placeholder="Try PoE switch, fibre cable, 9U rack..."
               className="input"
               aria-label="Search products"
             />
