@@ -110,10 +110,6 @@ export default async function ProductDetailPage({ params }) {
               {product.inStock ? "In stock" : "Out of stock"}
             </span>
           </div>
-
-          <div className="mt-4 text-2xl font-bold text-ink-900">
-            Enquiry only
-          </div>
           <p className="mt-2 text-sm text-slate-600">
             Contact us for discounted pricing, availability and delivery options.
           </p>
